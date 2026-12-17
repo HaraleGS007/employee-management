@@ -1,3 +1,14 @@
 import { Routes } from '@angular/router';
 
-export const routes: Routes = [];
+export const routes: Routes = [
+
+    // {path : '',
+    //     loadChildren:()=> import('../app/core/auth/auth-module').then((m)=> m.AuthModule)
+    // },
+
+    {
+        path:'',
+        loadChildren:()=> import('../app/features/layout/layout-module').then((m)=>m.LayoutModule)
+    }
+
+];

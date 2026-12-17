@@ -1,0 +1,158 @@
+<div class="emp-page">
+
+  <!-- ===== Employee Form ===== -->
+  <div class="card">
+    <div class="card-header">
+      <h2>{{ isEdit ? 'Edit Employee' : 'Add Employee' }}</h2>
+      <p>Fill in the details below. Fields marked * are required.</p>
+    </div>
+
+    <form [formGroup]="empForm" class="form-grid">
+
+      <div class="form-group">
+        <label for="name">Name *</label>
+        <input id="name" type="text" placeholder="e.g. Rahul Patil" formControlName="name"
+               [class.invalid]="empForm.get('name')?.invalid && empForm.get('name')?.touched">
+        <small class="error" *ngIf="empForm.get('name')?.invalid && empForm.get('name')?.touched">
+          Name is required
+        </small>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email *</label>
+        <input id="email" type="email" placeholder="e.g. rahul@company.com" formControlName="email"
+               [class.invalid]="empForm.get('email')?.invalid && empForm.get('email')?.touched">
+        <small class="error" *ngIf="empForm.get('email')?.invalid && empForm.get('email')?.touched">
+          Valid email is required
+        </small>
+      </div>
+
+      <div class="form-group">
+        <label for="con_number">Contact Number *</label>
+        <input id="con_number" type="tel" maxlength="10" placeholder="10-digit mobile number" formControlName="con_number"
+               [class.invalid]="empForm.get('con_number')?.invalid && empForm.get('con_number')?.touched">
+        <small class="error" *ngIf="empForm.get('con_number')?.invalid && empForm.get('con_number')?.touched">
+          Contact number is required
+        </small>
+      </div>
+
+      <div class="form-group">
+        <label for="department">Department *</label>
+        <select id="department" formControlName="department"
+                [class.invalid]="empForm.get('department')?.invalid && empForm.get('department')?.touched">
+          <option value="" disabled>-- Select Department --</option>
+          <option *ngFor="let item of departmentList" [value]="item.departmentName">{{ item.departmentName }}</option>
+        </select>
+        <small class="error" *ngIf="empForm.get('department')?.invalid && empForm.get('department')?.touched">
+          Department is required
+        </small>
+      </div>
+
+      <div class="form-group">
+        <label for="contractorName">Contractor *</label>
+        <select id="contractorName" formControlName="contractorName"
+                [class.invalid]="empForm.get('contractorName')?.invalid && empForm.get('contractorName')?.touched">
+          <option value="" disabled>-- Select Contractor --</option>
+          <option *ngFor="let item of contractorList" [value]="item.contractorName">{{ item.contractorName }}</option>
+        </select>
+        <small class="error" *ngIf="empForm.get('contractorName')?.invalid && empForm.get('contractorName')?.touched">
+          Contractor is required
+        </small>
+      </div>
+
+      <div class="form-group">
+        <label for="date">Ending Date *</label>
+        <input id="date" type="date" formControlName="date"
+               [class.invalid]="empForm.get('date')?.invalid && empForm.get('date')?.touched">
+        <small class="error" *ngIf="empForm.get('date')?.invalid && empForm.get('date')?.touched">
+          Date is required
+        </small>
+      </div>
+
+      <div class="form-group">
+        <span class="group-label">Gender *</span>
+        <div class="option-row">
+          <label class="option">
+            <input type="radio" value="Male" formControlName="gender"> Male
+          </label>
+          <label class="option">
+            <input type="radio" value="Female" formControlName="gender"> Female
+          </label>
+        </div>
+        <small class="error" *ngIf="empForm.get('gender')?.invalid && empForm.get('gender')?.touched">
+          Gender is required
+        </small>
+      </div>
+
+   <div class="form-group">
+  <span class="group-label">Status *</span>
+  <div class="toggle-row">
+    <label class="switch">
+      <input type="checkbox"
+             [checked]="empForm.get('status')?.value === 'Active'"
+             (change)="empForm.get('status')?.setValue($any($event.target).checked ? 'Active' : 'InActive');
+                       empForm.get('status')?.markAsTouched()">
+      <span class="slider"></span>
+    </label>
+    <span class="toggle-text"
+          [class.on]="empForm.get('status')?.value === 'Active'">
+      {{ empForm.get('status')?.value === 'Active' ? 'Active' : 'Inactive' }}
+    </span>
+  </div>
+</div>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-primary" *ngIf="!isEdit" (click)="submit()">Add Employee</button>
+        <button type="button" class="btn btn-primary" *ngIf="isEdit" (click)="update()">Update Employee</button>
+      </div>
+
+    </form>
+  </div>
+
+  <!-- ===== Employee Table ===== -->
+  <div class="card">
+    <div class="card-header row">
+      <h2>Employee List</h2>
+      <span class="count">{{ empAllData?.length || 0 }} records</span>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Sr No.</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Contact Number</th>
+            <th>Department</th>
+            <th>Status</th>
+            <th class="text-center">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of empAllData; let i = index">
+            <td>{{ i + 1 }}</td>
+            <td class="name-cell">{{ item.name }}</td>
+            <td>{{ item.email }}</td>
+            <td>{{ item.con_number }}</td>
+            <td>{{ item.department }}</td>
+            <td>
+              <span class="badge" [class.badge-active]="item.status === 'Active'"
+                    [class.badge-inactive]="item.status !== 'Active'">
+                {{ item.status }}
+              </span>
+            </td>
+            <td class="text-center actions">
+              <button type="button" class="btn btn-sm btn-edit" (click)="editData(item)">Edit</button>
+              <button type="button" class="btn btn-sm btn-delete" (click)="deleteData(item.id)">Delete</button>
+            </td>
+          </tr>
+          <tr *ngIf="!empAllData?.length">
+            <td colspan="7" class="empty">No employees added yet.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
